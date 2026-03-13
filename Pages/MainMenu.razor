@@ -1,0 +1,155 @@
+﻿@page "/"
+
+<div style="background-color: #121212; 
+    color: white; min-height: 100vh; 
+    padding: 20px; 
+    display: flex; flex-direction: column; justify-content: center; align-items: center">
+    <div style="background-color: #484848; padding: 30px; border-radius: 20px; border: 4px solid #646464; padding-bottom: 10px;">
+        <h1 style="font-family:Montserrat">Расчёт вашей заработной платы</h1>
+        
+        <br />
+
+        <div class="container">
+            
+            <div style="display:flex; justify-content:space-between">
+                <div style="display:flex;">
+                    <p class="p">Оклад</p><p class="p" style="font-size:12px; margin:0px; padding:0px;">1</p>
+                </div>
+                
+                <input class="input-text" placeholder="30 000" style="text-align: center;" @bind="Salary" @bind:event="oninput" />
+            </div>
+            <div>
+                <input class="range" type="range" min="5000" max="300000" step="1" @bind="Salary" @bind:event="oninput"/>
+                <div class="labels">
+                    <span>5000</span>
+                    <span>75 000</span>
+                    <span>150 000</span>
+                    <span>225 000</span>
+                    <span>300 000</span>
+                </div>
+            </div>
+            
+        </div>
+
+        <div class="container">
+
+            <div style="display:flex; justify-content:space-between">
+                <p class="p">Ставка</p>
+                <input class="input-text else" type="number" min="0" step="0.1" placeholder="1" style="text-align: center;" @bind="Rate" @bind:event="oninput" />
+            </div>
+            <div>
+                <input class="range Rate" type="range" min="1" max="50" step="1" @bind="RateInt" @bind:event="oninput" />
+                <div class="labels">
+                    <span>0.1</span>
+                    <span>1</span>
+                    <span>2</span>
+                    <span>3</span>
+                    <span>4</span>
+                    <span>5</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="container">
+
+            <div style="display:flex; justify-content:space-between">
+                <div style="display:flex;">
+                    <p class="p">НДФЛ</p><p class="p" style="font-size:12px; margin:0px; padding:0px;">2</p>
+                </div>
+                <input class="input-text else" @bind="TaxView" placeholder="13%" style="text-align: center;" />
+            </div>
+            <div>
+                <input class="range Tax" type="range" min="1" max="100" @bind="Tax" @bind:event="oninput" />
+                <div class="labels">
+                    <span>1%</span>
+                    <span>25%</span>
+                    <span>50%</span>
+                    <span>75%</span>
+                    <span>100%</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="pay-block fade-in" style="color:@GetPayColor(Pay);" @key="Desription">
+            <h1 style="">Ваша зарплата</h1>
+            <p>@Pay</p>
+            <p>@Desription</p>
+        </div>
+
+        <div style="padding: 4px; color: #999; max-width: 600px; word-wrap: break-word; font-family: Montserrat">
+            <p style="margin: 0;">
+                1. С 1 января 2026 года размер минимального размера оплаты труда (МРОТ) согласно с Федеральным законом от
+                28.11.2025 №429-ФЗ составляет 27 093 рубля в месяц.
+            </p>
+            <br />
+            <p style="margin: 0;">
+                2. В 2026 году для доходов работников-резидентов действует прогрессивная шкала НДФЛ от 13 до 22% в зависимости от дохода:<br>
+                До 2,4 млн руб. включительно — 13%.<br>
+                Свыше 2,4 млн до 5 млн руб. — 15%.<br>
+                Свыше 5 млн до 20 млн руб. — 18%.<br>
+                Свыше 20 млн до 50 млн руб. — 20%.<br>
+                Свыше 50 млн руб. — 22%.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+@code {
+    private int RateInt { get; set; } = 10; 
+    private double Rate
+    {
+        get => RateInt / 10.0;
+        set => RateInt = (int)(value * 10);
+    }
+    private int Salary { get; set; } = 30000;
+
+    private double Tax { get;  set; } = 13;
+    private string TaxView
+    {
+        get => $"{Tax}%";
+        set         
+        {
+            var text = value.Replace("%", "");
+            if (double.TryParse(value, out double taxValue))
+            {
+                Tax = taxValue;
+            }
+        }
+    }
+
+    private double Pay => Math.Round(Salary * Rate * (1 - Tax / 100),2);
+
+    private string? Desription { get; set; }
+
+
+    private string animationClass = "";
+
+    private string GetPayColor(double pay)
+    {
+        if (pay < 30000)
+        {
+            Desription = "Ваша зарплата ниже МРОТ. Это может быть незаконно. Такую зарплату имеют 10–12 % населения РФ.";
+            return "#ff4d4d";
+        }
+        if (pay < 180000)
+        {
+            Desription = "Ваша зарплата в пределах нормы по стране. Такую зарплату имеют 60–65 % населения РФ.";
+            double t = (pay - 30000) / (180000 - 30000);
+            int r = (int)(255 * (1 - t));
+            int g = (int)(77 + (178 - 77) * t);
+            int b = (int)(77 * (1 - t));
+            return $"rgb({r},{g},{b})";
+        }
+        if (pay > 180000)
+        {
+            Desription = "Ваша зарплата имеет уровень владельцев бизнесов и мелких предприятий. Такую зарплату имеют 8–12 % населения РФ.";
+            return "#ffd700";
+        }
+
+        return "white";
+    }
+    
+}
